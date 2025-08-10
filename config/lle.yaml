@@ -9,7 +9,7 @@ train:
   valid_inp: /home/limingrui06/Dataset/LOLdataset/eval15/low 
   valid_gt: /home/limingrui06/Dataset/LOLdataset/eval15/high
   batch_size: 4
-  epoch: 10000
+  epoch: 2000
   lr: 1e-3
   num_workers: 0
   save_every: 20
