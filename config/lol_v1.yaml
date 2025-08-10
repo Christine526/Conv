@@ -1,0 +1,37 @@
+exp_name: lol_v1 
+
+train:
+  warmup: false
+  warmup_epoch: 10
+  lr_warmup: 1e-6
+  # 训练数据路径
+  train_inp: /home/limingrui06/dataset/LOLv1/our485/low   # 训练集输入图像
+  train_gt: /home/limingrui06/dataset/LOLv1/our485/high   # 训练集标签图像
+  # 验证数据路径
+  valid_inp: /home/limingrui06/dataset/LOLv1/eval15/low   # 验证集输入图像
+  valid_gt: /home/limingrui06/dataset/LOLv1/eval15/high   # 验证集标签图像
+  batch_size: 4
+  epoch: 10000
+  lr: 1e-3
+  num_workers: 4
+  save_every: 20
+  save_slim: false 
+
+test:
+  # 测试数据路径
+  test_inp: /home/limingrui06/dataset/LOLv1/eval15/low    # 测试集输入图像
+  test_gt: /home/limingrui06/dataset/LOLv1/eval15/high    # 测试集标签图像
+  num_workers: 0
+  save: false
+
+demo:
+  # 演示模式输入路径
+  demo_inp: /home/limingrui06/dataset/LOLv1/eval15/low    # 用于演示的输入图像
+  num_workers: 0
+
+model:
+  type: original  # [original, re-parameterized]
+  pretrained: false
+  need_slim: false
+  rep_scale: 4
+  channels: 12
