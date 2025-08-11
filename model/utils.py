@@ -17,8 +17,7 @@ class MBRConv5(nn.Module):
             stride=1,
             padding=2,
             groups=1,
-            bias=True,
-            enhancement_mode='light'  # 使用轻量级增强模式
+            bias=True
         )
         
         # 其他层保持不变
@@ -36,11 +35,9 @@ class MBRConv5(nn.Module):
             stride=1,
             padding=1,
             groups=1,
-            bias=True,
-            enhancement_mode='light'
+            bias=True
         )
-        # ... [保持其他代码不变]
-
+        
         self.conv2_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
@@ -183,8 +180,7 @@ class MBRConv3(nn.Module):
             stride=1,
             padding=1,
             groups=1,
-            bias=True,
-            enhancement_mode='light'
+            bias=True
         )
         
         self.conv_bn = nn.Sequential(
@@ -374,6 +370,7 @@ class FSTS(nn.Module):
         weighted_block1 = self.weight1 * x1
         weighted_block2 = self.weight2 * x1
         return weighted_block1 * weighted_block2 + self.bias
+
 ##################################################################################
 class DropBlock(nn.Module):
     def __init__(self, block_size, p=0.5):
