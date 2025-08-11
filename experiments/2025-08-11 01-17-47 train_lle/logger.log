@@ -1,0 +1,17 @@
+2025-08-11 01:17:47,067 INFO: task: train, model task: lle
+2025-08-11 01:17:55,474 INFO: start training
+2025-08-11 01:18:22,593 INFO: epoch: 1, training loss: 0.9183352653645287, validation psnr: 14.338841183980305
+2025-08-11 01:18:22,618 INFO: best model saved in epoch in epoch 1
+2025-08-11 01:18:49,226 INFO: epoch: 2, training loss: 0.7819595336914062, validation psnr: 15.491245079040528
+2025-08-11 01:18:49,244 INFO: best model saved in epoch in epoch 2
+2025-08-11 01:19:15,962 INFO: epoch: 3, training loss: 0.7278855329702708, validation psnr: 16.54269854227702
+2025-08-11 01:19:15,981 INFO: best model saved in epoch in epoch 3
+2025-08-11 01:19:42,442 INFO: epoch: 4, training loss: 0.7141518903172706, validation psnr: 16.314657656351724
+2025-08-11 01:20:09,029 INFO: epoch: 5, training loss: 0.7093258391727101, validation psnr: 17.490627352396647
+2025-08-11 01:20:09,048 INFO: best model saved in epoch in epoch 5
+2025-08-11 01:20:35,721 INFO: epoch: 6, training loss: 0.6991782907612067, validation psnr: 18.577464548746743
+2025-08-11 01:20:35,739 INFO: best model saved in epoch in epoch 6
+2025-08-11 01:21:02,169 INFO: epoch: 7, training loss: 0.7057320150462064, validation psnr: 17.264565340677898
+2025-08-11 01:21:28,851 INFO: epoch: 8, training loss: 0.7023964056298753, validation psnr: 18.62295462290446
+2025-08-11 01:21:28,869 INFO: best model saved in epoch in epoch 8
+2025-08-11 01:21:55,484 INFO: epoch: 9, training loss: 0.6940854511970331, validation psnr: 17.17736047108968
