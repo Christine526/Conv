@@ -31,3 +31,4 @@ model:
   need_slim: false # true
   rep_scale: 4
   channels: 12
+  enhancement_mode: light  # 新增：设置增强模式

@@ -25,7 +25,6 @@ class OptimizedWConv2d(nn.Module):
         self.padding = _pair(padding)
         self.groups = groups
         self.dilation = _pair(dilation)
-        self.enhancement_mode = enhancement_mode
         
         # 初始化权重
         self.weight = nn.Parameter(
@@ -36,12 +35,12 @@ class OptimizedWConv2d(nn.Module):
         else:
             self.register_parameter('bias', None)
             
-        # 轻量级注意力参数 - 使用广播机制减少参数量
-        self.channel_weight = nn.Parameter(torch.ones(out_channels, 1, 1, 1))
-        
-        # 预计算的高斯核 - 设置为buffer而不是parameter
+        # 高斯核初始化
         gaussian_kernel = self._init_gaussian_kernel()
         self.register_buffer('gaussian_kernel', gaussian_kernel)
+        
+        # 通道注意力
+        self.channel_weight = nn.Parameter(torch.ones(out_channels, 1, 1, 1))
         
         # 权重初始化
         self.reset_parameters()
@@ -64,15 +63,14 @@ class OptimizedWConv2d(nn.Module):
         gaussian = torch.exp(-(xx.pow(2) + yy.pow(2)) / (2 * sigma ** 2))
         return gaussian / gaussian.sum()
 
-    @torch.jit.unused  # 训练时使用的完整增强
     def _enhance_weight_train(self):
         """训练时的权重增强"""
         weight = self.weight
         
-        # 1. 高斯调制 - 使用预计算的高斯核
-        weight = weight * self.gaussian_kernel
+        # 1. 高斯调制
+        weight = weight * self.gaussian_kernel.view(1, 1, *self.kernel_size)
         
-        # 2. 轻量级通道注意力
+        # 2. 通道注意力
         weight = weight * self.channel_weight
         
         # 3. 中心增强
@@ -81,13 +79,11 @@ class OptimizedWConv2d(nn.Module):
         
         return weight
 
-    @torch.jit.unused  # 推理时使用的轻量级增强
     def _enhance_weight_inference(self):
         """推理时的轻量级权重增强"""
         if self.enhanced_weight is None:
             with torch.no_grad():
-                # 只进行必要的增强
-                weight = self.weight * self.gaussian_kernel
+                weight = self.weight * self.gaussian_kernel.view(1, 1, *self.kernel_size)
                 weight = weight * self.channel_weight
                 self.enhanced_weight = weight
         return self.enhanced_weight
@@ -100,12 +96,15 @@ class OptimizedWConv2d(nn.Module):
         else:
             weight = self._enhance_weight_inference()
             
-        return F.conv2d(x, weight, self.bias, 
-                       self.stride, self.padding,
-                       self.groups, self.dilation)
+        # 确保所有参数类型正确
+        bias = self.bias if self.bias is not None else None
+        return F.conv2d(x, weight, bias, 
+                       stride=self.stride,
+                       padding=self.padding,
+                       dilation=self.dilation,
+                       groups=self.groups)
 
     def extra_repr(self):
-        """额外的字符串表示"""
         s = ('{in_channels}, {out_channels}, kernel_size={kernel_size}'
              ', stride={stride}')
         if self.padding != (0,) * len(self.padding):

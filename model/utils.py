@@ -1,42 +1,45 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-#from .SharpCosSim2d import SharpCosSim2d
-from .WConv2d import WConv2d
+from .OptimizedWConv2d import OptimizedWConv2d
 
 class MBRConv5(nn.Module):
     def __init__(self, in_channels, out_channels, rep_scale=4):
         super(MBRConv5, self).__init__()
         self.in_channels = in_channels
         self.out_channels = out_channels
-        #self.conv = SharpCosSim2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=5, padding=2, stride=1)
-        self.conv = WConv2d(
-            in_channels=in_channels,         # 输入通道数
-            out_channels=out_channels * rep_scale,       # 输出通道数
-            kernel_size=5,         # 卷积核大小
-            stride=1,              # 步长
-            padding=2,             # 填充
-            groups=1,              # 普通卷积（不分组）
-            bias=True             # 不使用偏置  
+        
+        # 使用OptimizedWConv2d替换原来的WConv2d
+        self.conv = OptimizedWConv2d(
+            in_channels=in_channels,
+            out_channels=out_channels * rep_scale,
+            kernel_size=5,
+            stride=1,
+            padding=2,
+            groups=1,
+            bias=True,
+            enhancement_mode='light'  # 使用轻量级增强模式
         )
+        
+        # 其他层保持不变
         self.conv_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
         self.conv1 = nn.Conv2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=1, padding=0, stride=1)
-
         self.conv1_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
-        #self.conv2 = SharpCosSim2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=3, padding=1, stride=1)
-        self.conv2 = WConv2d(
-            in_channels=in_channels,         # 输入通道数
-            out_channels=out_channels * rep_scale,       # 输出通道数
-            kernel_size=3,         # 卷积核大小
-            stride=1,              # 步长
-            padding=1,             # 填充
-            groups=1,              # 普通卷积（不分组）
-            bias=True             # 不使用偏置  
+        self.conv2 = OptimizedWConv2d(
+            in_channels=in_channels,
+            out_channels=out_channels * rep_scale,
+            kernel_size=3,
+            stride=1,
+            padding=1,
+            groups=1,
+            bias=True,
+            enhancement_mode='light'
         )
+        # ... [保持其他代码不变]
 
         self.conv2_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
@@ -168,20 +171,20 @@ class MBRConv5(nn.Module):
 class MBRConv3(nn.Module):
     def __init__(self, in_channels, out_channels, rep_scale=4):
         super(MBRConv3, self).__init__()
-        
         self.in_channels = in_channels
         self.out_channels = out_channels
         self.rep_scale = rep_scale
         
-        #self.conv = nn.Conv2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=3, padding=1, stride=1)
-        self.conv = WConv2d(
-            in_channels=in_channels,         # 输入通道数
-            out_channels=out_channels * rep_scale,       # 输出通道数
-            kernel_size=3,         # 卷积核大小
-            stride=1,              # 步长
-            padding=1,             # 填充
-            groups=1,              # 普通卷积（不分组）
-            bias=True             # 不使用偏置  
+        # 使用OptimizedWConv2d
+        self.conv = OptimizedWConv2d(
+            in_channels=in_channels,
+            out_channels=out_channels * rep_scale,
+            kernel_size=3,
+            stride=1,
+            padding=1,
+            groups=1,
+            bias=True,
+            enhancement_mode='light'
         )
         
         self.conv_bn = nn.Sequential(
