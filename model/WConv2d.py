@@ -22,9 +22,10 @@ class WConv2d(nn.Module):
         # 偏置项
         self.bias = nn.Parameter(torch.zeros(out_channels)) if bias else None
 
-        # 可学习的高斯密度函数 (Phi) 和融合比例 (alpha)
+        # 可学习的高斯密度函数 (Phi)、融合比例 (alpha) 和原始权重比例 (beta)
         self.Phi = nn.Parameter(self._init_gaussian_density(self.kernel_size[0]))  # Learnable Phi matrix
         self.alpha = nn.Parameter(torch.tensor(0.5))  # Learnable blending factor
+        self.beta = nn.Parameter(torch.tensor(0.1))   # Learnable original weight factor
 
     def _init_gaussian_density(self, kernel_size, sigma=1.0):
         """ 初始化高斯密度函数 """
@@ -50,11 +51,14 @@ class WConv2d(nn.Module):
         diff_features = self._central_surrounding_difference(self.weight)
         add_features = self._central_surrounding_addition(self.weight)
 
-        # 融合加权卷积核（通过Phi和alpha）
+        # 融合加权卷积核（通过Phi和alpha）并加入原始权重作为兜底
         weighted_weight = self.weight * self.Phi
         adjusted_weight = self.alpha * (weighted_weight + diff_features) + (1 - self.alpha) * (weighted_weight + add_features)
+        
+        # 加入原始权重作为兜底，使用可学习的beta参数来控制原始权重的影响
+        final_weight = adjusted_weight + torch.sigmoid(self.beta) * self.weight  # 使用sigmoid确保beta在0-1之间
 
-        return adjusted_weight
+        return final_weight
 
     def forward(self, x):
         """ 执行加权卷积操作 """
