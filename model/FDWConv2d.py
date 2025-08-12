@@ -56,6 +56,9 @@ class WConv2dPlus(nn.Module):
         nn.init.kaiming_uniform_(self.weight, a=math.sqrt(5))
         self.bias = nn.Parameter(torch.zeros(out_channels)) if bias else None
 
+        # 新增 beta 参数控制原始权重影响力
+        self.beta = nn.Parameter(torch.tensor(0.5))  # 初始化为0.5，后续通过sigmoid调整
+
         # ---- 频带重参数化（只加极少量缩放参数，预算~0） ----
         self.fb_bands = int(fb_bands)
         if self.fb_bands > 0:
@@ -88,6 +91,22 @@ class WConv2dPlus(nn.Module):
         if deploy:
             self.register_parameter('weight_fused', None)  # 延迟生成
             self.register_parameter('bias_fused', None)
+
+        # 初始化高斯密度函数
+        self._init_gaussian_density()
+
+    def _init_gaussian_density(self):
+        # 初始化一个高斯密度函数，形状与权重相同，用于加权卷积核
+        ks = self.ks
+        device = self.weight.device if hasattr(self, 'weight') else 'cpu'
+        dtype = self.weight.dtype if hasattr(self, 'weight') else torch.float32
+        ax = torch.arange(ks, device=device, dtype=dtype) - (ks - 1)/2
+        xx, yy = torch.meshgrid(ax, ax, indexing='ij')
+        sigma = ks / 6  # 6 sigma rule for kernel size
+        gaussian_density = torch.exp(-(xx**2 + yy**2) / (2*sigma*sigma))
+        gaussian_density = gaussian_density / gaussian_density.sum()
+        # Register as buffer for usage in forward if needed
+        self.register_buffer('gaussian_density', gaussian_density.view(1, 1, ks, ks), persistent=False)
 
     # —— 核心：只在权重上做操作，最后返回一个等价单核 —— #
     def _get_weight_train(self):
@@ -128,6 +147,10 @@ class WConv2dPlus(nn.Module):
             for c in range(self.out_channels):
                 eye[c, c, eye_idx, eye_idx] = 1.0
             W = W + self.id_scale.view(-1, 1, 1, 1) * eye
+
+        # (4) 使用 beta 参数调整原始权重影响力，beta通过sigmoid激活
+        beta_val = torch.sigmoid(self.beta)
+        W = beta_val * self.weight + (1 - beta_val) * W
 
         return W
 
