@@ -11,7 +11,7 @@ import multiprocessing as mp
 import random
 import os
 
-os.environ['CUDA_VISIBLE_DEVICES'] = '5'
+os.environ['CUDA_VISIBLE_DEVICES'] = '6'
 
 def count_parameters(model):
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
