@@ -11,7 +11,7 @@ import multiprocessing as mp
 import random
 import os
 from model.FDConv import WConv2dPlus
-os.environ['CUDA_VISIBLE_DEVICES'] = '7'
+os.environ['CUDA_VISIBLE_DEVICES'] = '3'
 
 def count_parameters(model):
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
