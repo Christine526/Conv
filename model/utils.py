@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from .OptimizedWConv2d import OptimizedWConv2d
+from .WConv2d import WConv2d
 
 class MBRConv5(nn.Module):
     def __init__(self, in_channels, out_channels, rep_scale=4):
@@ -9,8 +9,8 @@ class MBRConv5(nn.Module):
         self.in_channels = in_channels
         self.out_channels = out_channels
         
-        # 使用OptimizedWConv2d替换原来的WConv2d
-        self.conv = OptimizedWConv2d(
+
+        self.conv = WConv2d(
             in_channels=in_channels,
             out_channels=out_channels * rep_scale,
             kernel_size=5,
@@ -28,7 +28,7 @@ class MBRConv5(nn.Module):
         self.conv1_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
-        self.conv2 = OptimizedWConv2d(
+        self.conv2 = WConv2d(
             in_channels=in_channels,
             out_channels=out_channels * rep_scale,
             kernel_size=3,
@@ -172,8 +172,8 @@ class MBRConv3(nn.Module):
         self.out_channels = out_channels
         self.rep_scale = rep_scale
         
-        # 使用OptimizedWConv2d
-        self.conv = OptimizedWConv2d(
+
+        self.conv = WConv2d(
             in_channels=in_channels,
             out_channels=out_channels * rep_scale,
             kernel_size=3,
