@@ -10,8 +10,64 @@ from model import import_model
 import multiprocessing as mp
 import random
 import os
-from model.FDConv import WConv2dPlus
-os.environ['CUDA_VISIBLE_DEVICES'] = '3'
+from model.FDConv import convert, WConv2dPlus
+from thop import profile
+os.environ['CUDA_VISIBLE_DEVICES'] = '6'
+
+
+import time
+import copy
+
+
+
+@torch.no_grad()
+def estimate_macs_g(net, sample_shape, device):
+    """
+    估算推理图的 GMACs / GFLOPs。
+    为了避免把 WConv2dPlus 的训练期分支(FFT/卷积在权重上)算进去，这里对一个复制的模型做融合后再统计。
+    需要安装 thop: pip install thop
+    """
+    net_copy = copy.deepcopy(net).eval().to(device)
+    # 尝试把 WConv2dPlus 全部融合为单卷积
+    for m in net_copy.modules():
+        if isinstance(m, WConv2dPlus):
+            if getattr(m, 'weight_fused', None) is None:
+                try:
+                    m.fuse_reparam_()
+                except Exception:
+                    pass
+
+    dummy = torch.zeros(sample_shape, device=device)
+    macs, params = profile(net_copy, inputs=(dummy,), verbose=False)
+    gmacs = macs / 1e9
+    gflops = gmacs * 2  # 若你论文习惯 1 MAC = 2 FLOPs，则这样换算；否则就报 GMACs 即可
+    return gmacs, gflops
+
+@torch.no_grad()
+def benchmark_infer_time_ms(net, loader, device, warmup=5, iters=50, per_image=True):
+    """
+    返回推理时间（毫秒）。per_image=True 时为“每张图平均毫秒数”。
+    仅统计模型前向（不含度量/保存），剔除 warmup。
+    """
+    net.eval()
+    times = []
+    it = 0
+    for batch in loader:
+        x = batch[0].to(device, non_blocking=True)
+        B = x.size(0)
+        if torch.cuda.is_available(): torch.cuda.synchronize()
+        t0 = time.time()
+        _ = net(x)
+        if torch.cuda.is_available(): torch.cuda.synchronize()
+        dt = time.time() - t0  # 秒
+        if it >= warmup:
+            ms = dt * 1000.0
+            times.append(ms / B if per_image else ms)
+        it += 1
+        if it >= warmup + iters:
+            break
+    return float(np.mean(times)) if times else None
+
 
 def count_parameters(model):
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -28,7 +84,7 @@ def train(opt, logger):
     net = import_model(opt)
     # logger.info(net)
     num_params = count_parameters(net)
-    print("Total number of parameters: ", num_params)
+    logger.info("Total number of parameters: ", num_params)
 
     net.train()
     # Phase Warming-up
@@ -105,9 +161,40 @@ def test(opt, logger):
     test_loader = import_loader(opt)
     net = import_model(opt)
     net.eval()
+
+    # 取第一批仅用于 shape，不丢数据
+    it = iter(test_loader)
+    first_batch = next(it)
+    first_inp, first_gt, first_name = first_batch
+    C, H, W = first_inp.size(1), first_inp.size(2), first_inp.size(3)
+
+    params_k = count_parameters(net) / 1e3
+    # 平均推理时间（仅前向）
+    time_ms  = benchmark_infer_time_ms(net, test_loader, opt.device, warmup=5, iters=50, per_image=True)
+   
+   # FLOPs(GMACs/GFLOPs)：对模型副本 fuse 后、固定 B=1 统计
+    gmacs, gflops = estimate_macs_g(net, (1, C, H, W), opt.device)
+
+    logger.info(f"[test] Param(K)={params_k:.3f}, GMACs={gmacs:.3f}, GFLOPs={gflops:.3f}, "
+                f"avg_infer_time={time_ms:.4f}ms")
+    
     psnr_list = []
     logger.info('start testing')
-    for (img_inp, img_gt, img_name) in test_loader:
+
+
+    # 先评估第一批，避免“偷吃”
+    with torch.no_grad():
+        out = net(first_inp.to(opt.device))
+        mse = ((out - first_gt.to(opt.device))**2).mean((2, 3))
+        psnr = (1 / mse).log10().mean() * 10
+    psnr_list.append(psnr.item())
+    logger.info('image name: {}, test psnr: {:.3f}'.format(first_name[0], psnr.item()))
+    if opt.config['test']['save']:
+        out_img = (out.clip(0, 1)[0] * 255).permute([1, 2, 0]).detach().cpu().numpy().astype(np.uint8)[..., ::-1]
+        cv2.imwrite(r'{}/{}.png'.format(opt.save_image_dir, first_name[0]), out_img)
+
+    # 再评估剩余批次
+    for (img_inp, img_gt, img_name) in it:
 
         with torch.no_grad():
             out = net(img_inp)
@@ -152,12 +239,14 @@ def set_random_seed(seed: int):
 
 if __name__ == "__main__":
     mp.set_start_method('spawn')
-    set_random_seed(10000)
+    # set_random_seed(10000)
     opt = get_option()
     logger = Logger(opt)
 
     if opt.task == 'train':
         train(opt, logger)
+    elif opt.task == 'convert':
+        convert(opt, logger)
     elif opt.task == 'test':
         test(opt, logger)
     elif opt.task == 'demo':

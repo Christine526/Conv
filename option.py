@@ -10,7 +10,7 @@ def get_option():
         '-task',
         default='train',
         type=str,
-        choices=['train', 'test', 'demo'],
+        choices=['train', 'test', 'demo', 'convert'],
         help='choose the task for running the model'
     )
     parser.add_argument(
@@ -71,5 +71,8 @@ def opt_format(opt):
         opt.save_model_dir = r'{}/{}'.format(opt.experiments, 'models')
         if not os.path.exists(opt.save_model_dir):
             os.mkdir(opt.save_model_dir)
+    
+    if opt.task == 'convert':
+        opt.save_model_dir = r'{}'.format(opt.config['convert']['deploy_folder'])
 
     return opt
