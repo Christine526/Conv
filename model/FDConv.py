@@ -23,30 +23,30 @@ def _make_octave_masks(ks, bands, device, dtype):
     return masks  # list of [ks, ks]
 
 # 在主函数调用，而非在本文件调用
-def convert(opt, logger):
-    """将训练态的 model_best.pkl 转为仅 WConv2dPlus 融合后的部署态权重"""
-    ckpt_path = os.path.join(opt.save_model_dir, "model_best.pkl")
-    deploy_path = os.path.join(opt.save_model_dir, "model_best_deploy.pkl")
+# def convert(opt, logger):
+#     """将训练态的 model_best.pkl 转为仅 WConv2dPlus 融合后的部署态权重"""
+#     ckpt_path = os.path.join(opt.save_model_dir, "model_best.pkl")
+#     deploy_path = os.path.join(opt.save_model_dir, "model_best_deploy.pkl")
 
-    # 构建模型并加载权重
-    net = import_model(opt).to(opt.device)
-    state_dict = torch.load(ckpt_path, map_location=opt.device)
-    net.load_state_dict(state_dict, strict=True)
-    net.eval()
-    logger.info(f"Loaded training-form checkpoint from {ckpt_path}")
+#     # 构建模型并加载权重
+#     net = import_model(opt).to(opt.device)
+#     state_dict = torch.load(ckpt_path, map_location=opt.device)
+#     net.load_state_dict(state_dict, strict=True)
+#     net.eval()
+#     logger.info(f"Loaded training-form checkpoint from {ckpt_path}")
 
-    # 仅对 WConv2dPlus 子模块执行 fuse_reparam_
-    with torch.no_grad():
-        cnt = 0
-        for m in net.modules():
-            if isinstance(m, WConv2dPlus):
-                m.fuse_reparam_()
-                cnt += 1
-        logger.info(f"Fused {cnt} WConv2dPlus modules to deploy form.")
+#     # 仅对 WConv2dPlus 子模块执行 fuse_reparam_
+#     with torch.no_grad():
+#         cnt = 0
+#         for m in net.modules():
+#             if isinstance(m, WConv2dPlus):
+#                 m.fuse_reparam_()
+#                 cnt += 1
+#         logger.info(f"Fused {cnt} WConv2dPlus modules to deploy form.")
 
-    # 保存部署态
-    torch.save(net.state_dict(), deploy_path)
-    logger.info(f"Converted to deploy mode (WConv2dPlus fused) and saved as {deploy_path}")
+#     # 保存部署态
+#     torch.save(net.state_dict(), deploy_path)
+#     logger.info(f"Converted to deploy mode (WConv2dPlus fused) and saved as {deploy_path}")
 
 class WConv2dPlus(nn.Module):
     def __init__(self, in_channels, out_channels, kernel_size,

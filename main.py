@@ -10,9 +10,9 @@ from model import import_model
 import multiprocessing as mp
 import random
 import os
-from model.FDConv import convert, WConv2dPlus
+from model.FDConv import WConv2dPlus
 from thop import profile
-os.environ['CUDA_VISIBLE_DEVICES'] = '6'
+os.environ['CUDA_VISIBLE_DEVICES'] = '8'
 
 
 import time
@@ -236,6 +236,31 @@ def set_random_seed(seed: int):
     torch.cuda.manual_seed_all(seed)  # 如果有多个GPU，设置每个GPU的种子
     torch.backends.cudnn.deterministic = True  # 确保卷积操作是确定性的
     torch.backends.cudnn.benchmark = False  # 禁用cudnn的自动调优（对性能有影响）
+
+def convert(opt, logger):
+    """将训练态的 model_best.pkl 转为仅 WConv2dPlus 融合后的部署态权重"""
+    ckpt_path = os.path.join(opt.save_model_dir, "model_best.pkl")
+    deploy_path = os.path.join(opt.save_model_dir, "model_best_deploy.pkl")
+
+    # 构建模型并加载权重
+    net = import_model(opt).to(opt.device)
+    state_dict = torch.load(ckpt_path, map_location=opt.device)
+    net.load_state_dict(state_dict, strict=True)
+    net.eval()
+    logger.info(f"Loaded training-form checkpoint from {ckpt_path}")
+
+    # 仅对 WConv2dPlus 子模块执行 fuse_reparam_
+    with torch.no_grad():
+        cnt = 0
+        for m in net.modules():
+            if isinstance(m, WConv2dPlus):
+                m.fuse_reparam_()
+                cnt += 1
+        logger.info(f"Fused {cnt} WConv2dPlus modules to deploy form.")
+
+    # 保存部署态
+    torch.save(net.state_dict(), deploy_path)
+    logger.info(f"Converted to deploy mode (WConv2dPlus fused) and saved as {deploy_path}")
 
 if __name__ == "__main__":
     mp.set_start_method('spawn')
