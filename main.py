@@ -151,7 +151,7 @@ def set_random_seed(seed: int):
 
 if __name__ == "__main__":
     mp.set_start_method('spawn')
-    set_random_seed(10000)
+    # set_random_seed(10000)
     opt = get_option()
     logger = Logger(opt)
 
