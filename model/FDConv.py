@@ -22,6 +22,7 @@ def _make_octave_masks(ks, bands, device, dtype):
         masks.append(m.to(dtype).to(device)) 
     return masks  # list of [ks, ks]
 
+# 在主函数调用，而非在本文件调用
 def convert(opt, logger):
     """将训练态的 model_best.pkl 转为仅 WConv2dPlus 融合后的部署态权重"""
     ckpt_path = os.path.join(opt.save_model_dir, "model_best.pkl")
