@@ -18,9 +18,9 @@ class MBRConv5(nn.Module):
             padding=2,             # 填充
             groups=1,              # 普通卷积（不分组）
             bias=True,             # 不使用偏置 
-            fb_bands=4,           # FB-Reparam 参数,4有效
-            hl_sigma=0.8,           # HL-Split 参数，0.8有效
-            # rep_1x1=True,    # 结构化重参数，True有效
+            # fb_bands=4,           # FB-Reparam 参数,4有效
+            # hl_sigma=0.8,           # HL-Split 参数，0.8有效
+            rep_1x1=True,    # 结构化重参数，True有效
             # rep_identity=True,  # 结构化重参数Identity，True有效
             deploy=False   
         )
@@ -41,9 +41,9 @@ class MBRConv5(nn.Module):
             padding=1,             # 填充
             groups=1,              # 普通卷积（不分组）
             bias=True,             # 不使用偏置 
-            fb_bands=4,           # FB-Reparam 参数,4有效
-            hl_sigma=0.8,           # HL-Split 参数，0.8有效
-            # rep_1x1=True,    # 结构化重参数，True有效
+            # fb_bands=4,           # FB-Reparam 参数,4有效
+            # hl_sigma=0.8,           # HL-Split 参数，0.8有效
+            rep_1x1=True,    # 结构化重参数，True有效
             # rep_identity=True,  # 结构化重参数Identity，True有效
             deploy=False   
         )
@@ -192,9 +192,9 @@ class MBRConv3(nn.Module):
             padding=1,             # 填充
             groups=1,              # 普通卷积（不分组）
             bias=True,             # 不使用偏置 
-            fb_bands=4,           # FB-Reparam 参数,4有效
-            hl_sigma=0.8,           # HL-Split 参数，0.8有效
-            # rep_1x1=True,    # 结构化重参数，True有效
+            # fb_bands=4,           # FB-Reparam 参数,4有效
+            # hl_sigma=0.8,           # HL-Split 参数，0.8有效
+            rep_1x1=True,    # 结构化重参数，True有效
             # rep_identity=True,  # 结构化重参数Identity，True有效
             deploy=False  
         )
