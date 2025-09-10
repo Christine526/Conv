@@ -4,10 +4,10 @@ train:
   warmup: false
   warmup_epoch: 10
   lr_warmup: 1e-6
-  train_inp: /datadisk/yanhailong/Dataset/LOLdataset/our485/low 
-  train_gt: /datadisk/yanhailong/Dataset/LOLdataset/our485/high 
-  valid_inp: /datadisk/yanhailong/Dataset/LOLdataset/eval15/low 
-  valid_gt: /datadisk/yanhailong/Dataset/LOLdataset/eval15/high
+  train_inp: /home/zhouzhiyan-uestc/workspace/LOLdataset/our485/low 
+  train_gt: /home/zhouzhiyan-uestc/workspace/LOLdataset/our485/high 
+  valid_inp: /home/zhouzhiyan-uestc/workspace/LOLdataset/eval15/low 
+  valid_gt: /home/zhouzhiyan-uestc/workspace/LOLdataset/eval15/high
   batch_size: 4
   epoch: 10000
   lr: 1e-3
@@ -16,8 +16,8 @@ train:
   save_slim: false 
 
 test:
-  test_inp: /datadisk/yanhailong/Dataset/LOLdataset/eval15/low 
-  test_gt: /datadisk/yanhailong/Dataset/LOLdataset/eval15/high
+  test_inp: /home/zhouzhiyan-uestc/workspace/LOLdataset/eval15/low 
+  test_gt: /home/zhouzhiyan-uestc/workspace/LOLdataset/eval15/high
   num_workers: 0
   save: false
 

@@ -10,7 +10,7 @@ from model import import_model
 import multiprocessing as mp
 import random
 import os
-os.environ['CUDA_VISIBLE_DEVICES'] = '3'
+os.environ['CUDA_VISIBLE_DEVICES'] = '6'
 
 def count_parameters(model):
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -151,7 +151,7 @@ def set_random_seed(seed: int):
 
 if __name__ == "__main__":
     mp.set_start_method('spawn')
-    set_random_seed(10000)
+    # set_random_seed(10000)
     opt = get_option()
     logger = Logger(opt)
 
