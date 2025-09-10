@@ -15,7 +15,7 @@ from model.FDConv import WConv2dPlus
 from thop import profile
 
 
-os.environ['CUDA_VISIBLE_DEVICES'] = '8'
+os.environ['CUDA_VISIBLE_DEVICES'] = '7'
 
 
 import time
@@ -224,7 +224,7 @@ def test(opt, logger):
     # FLOPs(GMACs/GFLOPs)：对模型副本 fuse 后、固定 B=1 统计
     gmacs, gflops = estimate_macs_g(net, (1, C, H, W), opt.device)
 
-    logger.info(f"[test] Param(K)={params_k:.3f}, GMACs={gmacs:.3f}, GFLOPs={gflops:.3f}, "
+    logger.info(f"[test] Param(K)={params_k:.3f}, GFLOPs={gflops:.3f}, "
                 f"avg_infer_time={time_ms:.3f}ms")
 
     # 初始化 LPIPS（可选）
