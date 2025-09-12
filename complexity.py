@@ -5,8 +5,9 @@ from model import lle
 import os
 os.environ['CUDA_VISIBLE_DEVICES'] = '0'
 
-width = 640
-height = 480
+# 低光
+width = 600
+height = 400
 
 
 def compute_FLOPs_and_model_size(model, width, height):
@@ -46,7 +47,7 @@ def compute_fps_and_inference_time(model, shape, epoch=100, warmup=10, device=No
     return fps, avg_inference_time
 
 def test_model_flops(width, height):
-    model = lle.MobileIES(channels=12) 
+    model = lle.MobileIELLENetS(channels=12) 
     model.cuda()
 
     FLOPs, params = compute_FLOPs_and_model_size(model, width, height)
@@ -59,7 +60,7 @@ def test_model_flops(width, height):
     print('Computational complexity: {} FLOPs'.format(flops))
 
 def test_fps_and_inference_time(width, height):
-    model = lle.MobileIES(channels=12)  
+    model = lle.MobileIELLENetS(channels=12)  
     model.cuda()
 
     device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
