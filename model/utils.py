@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 #from .SharpCosSim2d import SharpCosSim2d
-from .dynamic_conv import Dynamic_conv2d
+from .odconv import ODConv2d
 
 class MBRConv5(nn.Module):
     def __init__(self, in_channels, out_channels, rep_scale=4):
@@ -10,7 +10,7 @@ class MBRConv5(nn.Module):
         self.in_channels = in_channels
         self.out_channels = out_channels
         #self.conv = SharpCosSim2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=5, padding=2, stride=1)
-        self.conv = Dynamic_conv2d(in_planes=in_channels, out_planes=out_channels * rep_scale, kernel_size=5, padding=2, stride=1)
+        self.conv = ODConv2d(in_planes=in_channels, out_planes=out_channels * rep_scale, kernel_size=5, padding=2, stride=1)
         self.conv_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
@@ -20,7 +20,7 @@ class MBRConv5(nn.Module):
             nn.BatchNorm2d(out_channels * rep_scale)
         )
         #self.conv2 = SharpCosSim2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=3, padding=1, stride=1)
-        self.conv2 = Dynamic_conv2d(in_planes=in_channels, out_planes=out_channels * rep_scale, kernel_size=3, padding=1, stride=1)
+        self.conv2 = ODConv2d(in_planes=in_channels, out_planes=out_channels * rep_scale, kernel_size=3, padding=1, stride=1)
 
         self.conv2_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
@@ -158,7 +158,7 @@ class MBRConv3(nn.Module):
         self.rep_scale = rep_scale
         
         #self.conv = nn.Conv2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=3, padding=1, stride=1)
-        self.conv = Dynamic_conv2d(in_planes=in_channels, out_planes=out_channels * rep_scale, kernel_size=3, padding=1, stride=1)
+        self.conv = ODConv2d(in_planes=in_channels, out_planes=out_channels * rep_scale, kernel_size=3, padding=1, stride=1)
         
         self.conv_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
