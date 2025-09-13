@@ -27,7 +27,7 @@ demo:
 
 model:
   type: original # [original, re-parameterized]:
-  pretrained: false
+  pretrained: /home/zhouzhiyan-uestc/workspace/Conv/experiments/2025-09-12 23-47-09 train_lle/models/model_best.pkl # false
   need_slim: false # true
   rep_scale: 4
   channels: 12
