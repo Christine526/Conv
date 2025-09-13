@@ -1,21 +1,53 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+#from .SharpCosSim2d import SharpCosSim2d
+from .FDConv import WConv2dPlus
 
 class MBRConv5(nn.Module):
     def __init__(self, in_channels, out_channels, rep_scale=4):
         super(MBRConv5, self).__init__()
         self.in_channels = in_channels
         self.out_channels = out_channels
-        self.conv = nn.Conv2d(in_channels, out_channels * rep_scale, 5, 1, 2)
+
+        self.conv = WConv2dPlus(
+            in_channels=in_channels,         # 输入通道数
+            out_channels=out_channels * rep_scale,       # 输出通道数
+            kernel_size=5,         # 卷积核大小
+            stride=1,              # 步长
+            padding=2,             # 填充
+            groups=1,              # 普通卷积（不分组）
+            bias=True,             # 不使用偏置
+            fb_bands=4,           # FB-Reparam 参数,4有效
+            # hl_sigma=0.8,           # HL-Split 参数，0.8有效
+            # rep_1x1=True,    # 结构化重参数，True有效
+            # rep_identity=True,  # 结构化重参数Identity，True有效
+            deploy=False  
+        )
         self.conv_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
-        self.conv1 = nn.Conv2d(in_channels, out_channels * rep_scale, 1)
+        self.conv1 = nn.Conv2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=1, padding=0, stride=1)
+
         self.conv1_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
-        self.conv2 = nn.Conv2d(in_channels, out_channels * rep_scale, 3, 1, 1)
+
+        self.conv2 = WConv2dPlus(
+            in_channels=in_channels,         # 输入通道数
+            out_channels=out_channels * rep_scale,       # 输出通道数
+            kernel_size=3,         # 卷积核大小
+            stride=1,              # 步长
+            padding=1,             # 填充
+            groups=1,              # 普通卷积（不分组）
+            bias=True,             # 不使用偏置
+            fb_bands=4,           # FB-Reparam 参数,4有效
+            # hl_sigma=0.8,           # HL-Split 参数，0.8有效
+            # rep_1x1=True,    # 结构化重参数，True有效
+            # rep_identity=True,  # 结构化重参数Identity，True有效
+            deploy=False      
+        )
+
         self.conv2_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
@@ -28,7 +60,7 @@ class MBRConv5(nn.Module):
             nn.BatchNorm2d(out_channels * rep_scale)
         ) 
         self.conv_out = nn.Conv2d(out_channels * rep_scale * 10, out_channels, 1)
-        
+
     def forward(self, inp):   
         x1 = self.conv(inp)
         x2 = self.conv1(inp)
@@ -151,11 +183,26 @@ class MBRConv3(nn.Module):
         self.out_channels = out_channels
         self.rep_scale = rep_scale
         
-        self.conv = nn.Conv2d(in_channels, out_channels * rep_scale, 3, 1, 1)
+
+        self.conv = WConv2dPlus(
+            in_channels=in_channels,         # 输入通道数
+            out_channels=out_channels * rep_scale,       # 输出通道数
+            kernel_size=3,         # 卷积核大小
+            stride=1,              # 步长
+            padding=1,             # 填充
+            groups=1,              # 普通卷积（不分组）
+            bias=True,             # 不使用偏置
+            fb_bands=4,           # FB-Reparam 参数,4有效
+            # hl_sigma=0.8,           # HL-Split 参数，0.8有效
+            # rep_1x1=True,    # 结构化重参数，True有效
+            # rep_identity=True,  # 结构化重参数Identity，True有效
+            deploy=False   
+        )
+        
         self.conv_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
-        self.conv1 = nn.Conv2d(in_channels, out_channels * rep_scale, 1)
+        self.conv1 = nn.Conv2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=1, padding=0, stride=1)
         self.conv1_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
@@ -277,7 +324,7 @@ class MBRConv1(nn.Module):
         self.out_channels = out_channels
         self.rep_scale = rep_scale
         
-        self.conv = nn.Conv2d(in_channels, out_channels * rep_scale, 1)
+        self.conv = nn.Conv2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=1, padding=0, stride=1)
         self.conv_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )

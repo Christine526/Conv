@@ -21,6 +21,48 @@ os.environ['CUDA_VISIBLE_DEVICES'] = '2'
 
 import time
 import copy
+# ----- utils for feature spectrum vis -----
+import numpy as np
+import matplotlib.pyplot as plt
+import os
+
+def _feat_spectrum_2d(feat, apply_hann=True):
+    """
+    feat: [B,C,H,W] (一般 B=1)
+    返回：空间特征(通道均值)与对数频谱 (fftshift)
+    """
+    x = feat[0].detach().float().cpu().numpy()    # [C,H,W]
+    spatial = x.mean(axis=0)
+    if apply_hann:
+        hann = np.hanning(spatial.shape[0])[:,None] * np.hanning(spatial.shape[1])[None,:]
+        spatial = spatial * hann.astype(np.float32)
+    F = np.fft.fft2(spatial)
+    P = np.abs(F)**2
+    P = np.fft.fftshift(P)
+    spec_log = np.log10(P + 1e-12)
+
+    # 归一化到[0,1]便于显示
+    spat_v = (spatial - spatial.min()) / (spatial.max() - spatial.min() + 1e-12)
+    spec_v = (spec_log - spec_log.min()) / (spec_log.max() - spec_log.min() + 1e-12)
+    return spat_v, spec_v
+
+def _save_feat_and_spectrum(tensor, out_png, title=""):
+    spat, spec = _feat_spectrum_2d(tensor, apply_hann=True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 3.0))
+    axes[0].imshow(spat, cmap='viridis'); axes[0].set_title(f"{title} Feature"); axes[0].axis('off')
+    axes[1].imshow(spec, cmap='jet');     axes[1].set_title(f"{title} Spectrum"); axes[1].axis('off')
+    plt.tight_layout()
+    os.makedirs(os.path.dirname(out_png), exist_ok=True)
+    plt.savefig(out_png, dpi=220, bbox_inches="tight")
+    plt.close()
+
+def register_layer_output_hook(model, module, out_prefix):
+    def _hook(_m, _inp, out):
+        _save_feat_and_spectrum(out, out_prefix + ".png", title=os.path.basename(out_prefix))
+    h = module.register_forward_hook(_hook)
+    return h
+# ----- end vis utils -----
+
 
 
 
@@ -207,6 +249,33 @@ def train(opt, logger):
 def test(opt, logger):
     test_loader = import_loader(opt)
     net = import_model(opt).to(opt.device)
+
+    # 选“第 k 个” DSRC 层（同一位置用于对比）
+    def _nth_module(model, cls, k=0):
+        i = 0
+        for m in model.modules():
+            if isinstance(m, cls):
+                if i == k:
+                    return m
+                i += 1
+        raise ValueError(f"No {cls.__name__} at index {k}")
+
+    root = net.module if hasattr(net, "module") else net
+
+    for i, (name, m) in enumerate(root.named_modules()):
+        if isinstance(m, WConv2dPlus):
+            print(i, name, getattr(m, "stride", None), getattr(m, "ks", None))
+    
+    hooks = []
+
+    for k in [0, 1, 2, 3, 4, 5]:   # 任选若干层序号
+        target = _nth_module(net, WConv2dPlus, k)
+        hooks.append(register_layer_output_hook(
+            net, target, os.path.join("/home/zhouzhiyan-uestc/workspace/Conv", f"featviz/test_layer{k}_DSRC")
+        ))
+
+        
+
     net.eval()
 
     # 取第一批仅用于 shape，不丢数据
@@ -268,6 +337,8 @@ def test(opt, logger):
         ssim_list.extend(ssim_val.detach().cpu().tolist())
         if lp is not None:
             lpips_list.extend(lp.detach().cpu().tolist())
+    
+    for h in hooks: h.remove()
 
     # 单图日志（兼容 batch_size=1 的常见用法）
     logger.info('image name: {}, PSNR: {:.3f}, SSIM: {:.3f}{}'.format(
