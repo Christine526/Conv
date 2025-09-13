@@ -27,6 +27,8 @@ python main.py -task test -model_task lle -device cuda
 ```
 
 ### Demo
+需要在yaml文件中配置demo_inp: /home/zhouzhiyan-uestc/workspace/Conv/datasets/lle/input
+注意使用时在utils中调用的WConv2dPlus和上述文件夹训练时使用的WConv2dPlus的增强开关需保持一致，且deploy设置为False
 ```bash
-python main.py -task demo -model_task lle/isp -device cuda
+python main.py -task demo -model_task lle -device cuda
 ```

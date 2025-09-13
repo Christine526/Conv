@@ -119,8 +119,10 @@ def main():
     root = Path("frequency_analysis_data")
     # 读图 & 线性化
     ll_in  = srgb_to_linear(read_rgb(root/"lowlight.png"))
+    # ll_in  = srgb_to_linear(read_rgb(root/"demo_data"/"lowlight.png"))
     ll_gt  = srgb_to_linear(read_rgb(root/"lowlight_gt.png"))
     uw_in  = srgb_to_linear(read_rgb(root/"underwater.png"))
+    # uw_in  = srgb_to_linear(read_rgb(root/"demo_data"/"underwater.png"))
     uw_gt  = srgb_to_linear(read_rgb(root/"underwater_gt.png"))
     sr_hr  = srgb_to_linear(read_rgb(root/"super_gt.png"))
 

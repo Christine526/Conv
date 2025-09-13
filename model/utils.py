@@ -1,43 +1,21 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from .CSSC import WConv2d
 
 class MBRConv5(nn.Module):
     def __init__(self, in_channels, out_channels, rep_scale=4):
         super(MBRConv5, self).__init__()
         self.in_channels = in_channels
         self.out_channels = out_channels
-        
-
-        self.conv = WConv2d(
-            in_channels=in_channels,
-            out_channels=out_channels * rep_scale,
-            kernel_size=5,
-            stride=1,
-            padding=2,
-            groups=1,
-            bias=True
-        )
-        
-        # 其他层保持不变
+        self.conv = nn.Conv2d(in_channels, out_channels * rep_scale, 5, 1, 2)
         self.conv_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
-        self.conv1 = nn.Conv2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=1, padding=0, stride=1)
+        self.conv1 = nn.Conv2d(in_channels, out_channels * rep_scale, 1)
         self.conv1_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
-        self.conv2 = WConv2d(
-            in_channels=in_channels,
-            out_channels=out_channels * rep_scale,
-            kernel_size=3,
-            stride=1,
-            padding=1,
-            groups=1,
-            bias=True
-        )
-        
+        self.conv2 = nn.Conv2d(in_channels, out_channels * rep_scale, 3, 1, 1)
         self.conv2_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
@@ -50,7 +28,7 @@ class MBRConv5(nn.Module):
             nn.BatchNorm2d(out_channels * rep_scale)
         ) 
         self.conv_out = nn.Conv2d(out_channels * rep_scale * 10, out_channels, 1)
-
+        
     def forward(self, inp):   
         x1 = self.conv(inp)
         x2 = self.conv1(inp)
@@ -168,25 +146,16 @@ class MBRConv5(nn.Module):
 class MBRConv3(nn.Module):
     def __init__(self, in_channels, out_channels, rep_scale=4):
         super(MBRConv3, self).__init__()
+        
         self.in_channels = in_channels
         self.out_channels = out_channels
         self.rep_scale = rep_scale
         
-
-        self.conv = WConv2d(
-            in_channels=in_channels,
-            out_channels=out_channels * rep_scale,
-            kernel_size=3,
-            stride=1,
-            padding=1,
-            groups=1,
-            bias=True
-        )
-        
+        self.conv = nn.Conv2d(in_channels, out_channels * rep_scale, 3, 1, 1)
         self.conv_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
-        self.conv1 = nn.Conv2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=1, padding=0, stride=1)
+        self.conv1 = nn.Conv2d(in_channels, out_channels * rep_scale, 1)
         self.conv1_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
@@ -308,7 +277,7 @@ class MBRConv1(nn.Module):
         self.out_channels = out_channels
         self.rep_scale = rep_scale
         
-        self.conv = nn.Conv2d(in_channels=in_channels, out_channels=out_channels * rep_scale, kernel_size=1, padding=0, stride=1)
+        self.conv = nn.Conv2d(in_channels, out_channels * rep_scale, 1)
         self.conv_bn = nn.Sequential(
             nn.BatchNorm2d(out_channels * rep_scale)
         )
@@ -370,7 +339,6 @@ class FSTS(nn.Module):
         weighted_block1 = self.weight1 * x1
         weighted_block2 = self.weight2 * x1
         return weighted_block1 * weighted_block2 + self.bias
-
 ##################################################################################
 class DropBlock(nn.Module):
     def __init__(self, block_size, p=0.5):
