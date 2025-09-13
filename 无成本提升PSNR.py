@@ -84,7 +84,7 @@ def plot_custom_bubble(data):
     )
     ax.add_artist(legend1)
 
-    output_path = "bubble_plot.png"   # 可以改成你需要的路径和格式，比如 .pdf
+    output_path = "无成本提升PSNR.png"   # 可以改成你需要的路径和格式，比如 .pdf
     plt.savefig(output_path, dpi=300, bbox_inches='tight')
     plt.close()
 
@@ -101,8 +101,8 @@ data = [
     (79.42, 17.8, 20, 'Zero-DCE*', 'purple', 'o', 'solid'),
     (4.05, 23.63, 10, 'MobileIE', 'green', 's', 'dashed'),
     (4.05, 23.86, 10, 'MobileIE*', 'green', 's', 'solid'),
-    (1144.83, 23.29, 30, 'GuidedHybSensUIR', 'blue', 's', 'dashed'),
-    (1144.83, 23.57, 30, 'GuidedHybSensUIR*', 'blue', 's', 'solid'),
+    (1144.83, 23.29, 30, 'GHSUIR', 'blue', 's', 'dashed'),
+    (1144.83, 23.57, 30, 'GHSUIR*', 'blue', 's', 'solid'),
     (534.96, 23.89, 60, 'UIEC2Net', 'pink', 's', 'dashed'),
     (534.96, 24.56, 60, 'UIEC2Net*', 'pink', 's', 'solid'),
     (39.97, 19.38, 10, 'UWCNN', 'purple', 's', 'dashed'),
