@@ -213,6 +213,17 @@ def test(opt, logger):
     it = iter(test_loader)
     first_batch = next(it)
     first_inp, first_gt, first_name = first_batch
+    C, H, W = first_inp.size(1), first_inp.size(2), first_inp.size(3)
+
+    params_k = count_parameters(net) / 1e3
+    # 平均推理时间（仅前向）
+    time_ms  = benchmark_infer_time_ms(net, test_loader, opt.device, warmup=5, iters=50, per_image=True)
+
+    # FLOPs(GMACs/GFLOPs)：对模型副本 fuse 后、固定 B=1 统计
+    gmacs, gflops = estimate_macs_g(net, (1, C, H, W), opt.device)
+
+    logger.info(f"[test] Param(K)={params_k:.3f}, GFLOPs={gflops:.3f}, "
+                f"avg_infer_time={time_ms:.3f}ms")
 
     # 初始化 LPIPS
     lpips_fn = lpips.LPIPS(net='vgg').to(opt.device).eval()
