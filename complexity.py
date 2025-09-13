@@ -6,8 +6,8 @@ import os
 os.environ['CUDA_VISIBLE_DEVICES'] = '0'
 
 # 低光
-width = 600
-height = 400
+width = 640
+height = 480
 
 
 def compute_FLOPs_and_model_size(model, width, height):

@@ -16,7 +16,7 @@ from model.FDConv import WConv2dPlus
 from thop import profile
 
 
-os.environ['CUDA_VISIBLE_DEVICES'] = '6'
+os.environ['CUDA_VISIBLE_DEVICES'] = '2'
 
 
 import time
