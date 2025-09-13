@@ -1,13 +1,13 @@
-exp_name: udw 
+exp_name: lle 
 
 train:
   warmup: false
   warmup_epoch: 10
   lr_warmup: 1e-6
-  train_inp: /datadisk/yanhailong/Dataset/underwater/train/low 
-  train_gt: /datadisk/yanhailong/Dataset/underwater/train/high 
-  valid_inp: /datadisk/yanhailong/Dataset/underwater/test/low 
-  valid_gt: /datadisk/yanhailong/Dataset/underwater/test/high
+  train_inp: /datadisk/yanhailong/Dataset/LOLdataset/our485/low 
+  train_gt: /datadisk/yanhailong/Dataset/LOLdataset/our485/high 
+  valid_inp: /datadisk/yanhailong/Dataset/LOLdataset/eval15/low 
+  valid_gt: /datadisk/yanhailong/Dataset/LOLdataset/eval15/high
   batch_size: 4
   epoch: 10000
   lr: 1e-3
@@ -19,18 +19,18 @@ convert:
   deploy_folder: /home/zhouzhiyan-uestc/workspace/Conv/experiments/4090_Important_exp/models
 
 test:
-  test_inp: /datadisk/yanhailong/Dataset/underwater/test/low 
-  test_gt: /datadisk/yanhailong/Dataset/underwater/test/high
+  test_inp: /datadisk/yanhailong/Dataset/LOLdataset/eval15/low 
+  test_gt: /datadisk/yanhailong/Dataset/LOLdataset/eval15/high
   num_workers: 0
   save: false
 
 demo:
-  demo_inp: datadisk/yanhailong/Dataset/underwater/test/low
+  demo_inp: ./lowlight/LOLdataset/eval15/low
   num_workers: 0
 
 model:
   type: original # [original, re-parameterized]:
-  pretrained: /home/zhouzhiyan-uestc/workspace/Conv/experiments/2025-08-12 16-24-31 train_lle/models/model_best.pkl # false
+  pretrained: /home/zhouzhiyan-uestc/workspace/Conv/experiments/2025-09-08 12-02-40 train_lle/models/model_best.pkl # false
   need_slim: false 
   rep_scale: 4
   channels: 12

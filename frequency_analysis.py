@@ -164,21 +164,21 @@ def main():
     ax.axvspan(0.60, 1.00, alpha=0.10)
     ax.axhline(0.0, color='k', lw=1, alpha=0.6)
 
-    # 顶部带标签（轴坐标系）
-    ax.text(0.125, 0.96, "Low",  ha="center", va="top", transform=ax.transAxes)
-    ax.text(0.425, 0.96, "Mid",  ha="center", va="top", transform=ax.transAxes)
-    ax.text(0.80,  0.96, "High", ha="center", va="top", transform=ax.transAxes)
+    # 底部带标签（轴坐标系）
+    ax.text(0.125, 0.02, "Low",  ha="center", va="bottom", transform=ax.transAxes)
+    ax.text(0.425, 0.02, "Mid",  ha="center", va="bottom", transform=ax.transAxes)
+    ax.text(0.80,  0.02, "High", ha="center", va="bottom", transform=ax.transAxes)
 
     # 三条曲线（不同颜色）
-    ax.plot(f, d_lowlight,   lw=2.2, label="Low-Light (Y): Input − GT")          # C0
-    ax.plot(f, d_underwater, lw=2.2, label="Underwater (Chroma R−G): Input − GT")# C1
-    ax.plot(f, d_sr,         lw=2.2, label="Super-Resolution (Y): LR↑ − HR")     # C2
+    ax.plot(f, d_lowlight,   lw=2.2, label="Low-Light")          # C0
+    ax.plot(f, d_underwater, lw=2.2, label="Underwater")         # C1
+    ax.plot(f, d_sr,         lw=2.2, label="Super-Resolution")   # C2
 
     ax.set_xlim(0, 1.0)
     ax.set_ylim(ylo, yhi)
     ax.set_xlabel("Normalized spatial frequency")
-    ax.set_ylabel("Δlog10 Power (anchored at Mid)")
-    ax.set_title("Anchored Δlog10-PSD: Three IE Tasks in One Plot")
+    ax.set_ylabel("Δlg Power Spectrum")
+    ax.set_title("Δlg-PS Anchored at Mid")
     ax.grid(alpha=0.25)
     ax.legend(loc="upper left", fontsize=9, frameon=True)
 
