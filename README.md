@@ -7,7 +7,7 @@ python main.py -task train -model_task lle -device cuda
 ### Test
 
 ```bash
-python main.py -task test -model_task lle/isp -device cuda
+python main.py -task test -model_task lle -device cuda
 ```
 
 ### Demo
