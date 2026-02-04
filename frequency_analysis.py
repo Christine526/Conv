@@ -179,8 +179,8 @@ def main():
     ax.set_xlim(0, 1.0)
     ax.set_ylim(ylo, yhi)
     ax.set_xlabel("Normalized spatial frequency")
-    ax.set_ylabel("Δlg Power Spectrum")
-    ax.set_title("Δlg-PS Anchored at Mid")
+    ax.set_ylabel("Δlog10 Power Spectral Density (PSD)")
+    # ax.set_title("Δlg-PS Anchored at Mid")
     ax.grid(alpha=0.25)
     ax.legend(loc="upper left", fontsize=9, frameon=True)
 

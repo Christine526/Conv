@@ -11,11 +11,22 @@ def _gaussian_kernel2d(ks, sigma, device, dtype):
     return k.view(1, 1, ks, ks)
 
 def _make_octave_masks(ks, bands, device, dtype):
+    """
+    构造八度划分的频率掩码。
+    
+    八度边界呈几何级数分布: [0, 0.5/2^(B-1), 0.5/2^(B-2), ..., 0.5/2, 0.5]
+      - B=2: [0, 1/4, 1/2]
+      - B=3: [0, 1/8, 1/4, 1/2] 
+      - B=4: [0, 1/16, 1/8, 1/4, 1/2]
+    """
     freqs = torch.fft.fftfreq(ks, d=1.0, device=device) 
     fy, fx = torch.meshgrid(freqs, freqs, indexing='ij')
-    rho = torch.maximum(fx.abs(), fy.abs())  
-    default = torch.tensor([0., 1/16, 1/8, 1/4, 1/2], device=device, dtype=dtype)
-    edges = default if bands == 4 else torch.linspace(0., 0.5, bands+1, device=device, dtype=dtype)
+    rho = torch.maximum(fx.abs(), fy.abs())  # 切比雪夫距离
+    
+    # 通用八度划分：边界为几何级数
+    edges = [0.0] + [0.5 / (2 ** (bands - 1 - b)) for b in range(bands)]
+    edges = torch.tensor(edges, device=device, dtype=dtype)
+    
     masks = []
     for b in range(bands):
         m = (rho >= edges[b]) & (rho < edges[b+1]) 
